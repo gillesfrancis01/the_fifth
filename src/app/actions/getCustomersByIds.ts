@@ -17,23 +17,23 @@ export default async function getCustomersByIds(ids: string[]): Promise<Customer
     try {
         const { databases } = await createAdminClient()
 
-        // Appwrite queries with large arrays can be limited, so we batch if necessary
-        // However, for 100 items (page size), it typically works. 
-        // If IDs list is huge (>100), we should split, but for this use case (100 reservations max) it fits.
-
-        // De-duplicate IDs
+        // De-duplicate IDs, then ask in batches of 100: the admin now loads every
+        // reservation, so the list can grow past what one query should carry.
         const uniqueIds = Array.from(new Set(ids))
+        const batches: string[][] = []
+        for (let i = 0; i < uniqueIds.length; i += 100) batches.push(uniqueIds.slice(i, i + 100))
 
-        const { documents } = await databases.listDocuments(
-            process.env.NEXT_PUBLIC_DATABASE!,
-            process.env.NEXT_PUBLIC_APPWRITE_COLLECTION_CUSTOMERS!,
-            [
-                Query.equal('$id', uniqueIds),
-                Query.limit(uniqueIds.length) // Ensure we get them all
-            ]
+        const results = await Promise.all(
+            batches.map((batch) =>
+                databases.listDocuments(
+                    process.env.NEXT_PUBLIC_DATABASE!,
+                    process.env.NEXT_PUBLIC_APPWRITE_COLLECTION_CUSTOMERS!,
+                    [Query.equal('$id', batch), Query.limit(batch.length)]
+                )
+            )
         )
 
-        return documents as unknown as Customer[]
+        return results.flatMap(({ documents }) => documents) as unknown as Customer[]
     } catch (error) {
         console.error('failed to get customers by ids', error)
         return []
