@@ -200,6 +200,177 @@ export async function updateProviderApplicationStatus(
   }
 }
 
+export interface BulkActionResult {
+  success: boolean
+  /** Applications updated or deleted. */
+  processed: number
+  /** Applications already in the requested status (left as is, no email). */
+  skipped: number
+  /** Applications that could not be read, updated or deleted. */
+  failed: number
+  /** Applications updated whose status email could not be sent. */
+  emailFailed: number
+  error?: string
+}
+
+const MAX_BULK_SELECTION = 200
+// Resend accepts about 2 requests per second by default: space the status
+// emails out so a large selection does not get rate limited.
+const BULK_EMAIL_SPACING_MS = 600
+
+function bulkError(error: string): BulkActionResult {
+  return { success: false, processed: 0, skipped: 0, failed: 0, emailFailed: 0, error }
+}
+
+function normalizeSelection(ids: unknown): string[] | { error: string } {
+  if (!Array.isArray(ids)) {
+    return { error: 'Sélection invalide.' }
+  }
+  const unique = Array.from(
+    new Set(ids.filter((id): id is string => typeof id === 'string' && id.trim() !== ''))
+  )
+  if (unique.length === 0) {
+    return { error: 'Aucune candidature sélectionnée.' }
+  }
+  if (unique.length > MAX_BULK_SELECTION) {
+    return { error: `Sélectionnez au plus ${MAX_BULK_SELECTION} candidatures à la fois.` }
+  }
+  return unique
+}
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+export async function bulkUpdateProviderApplicationStatus(
+  providerIds: string[],
+  status: 'accepted' | 'rejected'
+): Promise<BulkActionResult> {
+  if (!(await requireAdminSession())) {
+    return bulkError('Non autorisé.')
+  }
+
+  if (status !== 'accepted' && status !== 'rejected') {
+    return bulkError('Statut invalide.')
+  }
+
+  const selection = normalizeSelection(providerIds)
+  if ('error' in selection) {
+    return bulkError(selection.error)
+  }
+
+  const config = getProvidersConfig()
+  if ('error' in config) {
+    return bulkError(config.error)
+  }
+
+  const result: BulkActionResult = { success: true, processed: 0, skipped: 0, failed: 0, emailFailed: 0 }
+
+  try {
+    const { databases } = await createAdminClient()
+    const eventNames = new Map<string, string>()
+    let emailsSent = 0
+
+    const getEventName = async (eventId?: string | null) => {
+      if (!eventId) return 'Candidature spontanée'
+      if (!eventNames.has(eventId)) {
+        let name = 'Candidature spontanée'
+        try {
+          const eventDoc = await databases.getDocument(
+            config.databaseId,
+            process.env.NEXT_PUBLIC_APPWRITE_COLLECTION_EVENTS!,
+            eventId
+          )
+          if (eventDoc?.name) name = eventDoc.name
+        } catch (eventErr) {
+          console.error('Failed to fetch event name for provider email', eventErr)
+        }
+        eventNames.set(eventId, name)
+      }
+      return eventNames.get(eventId)!
+    }
+
+    for (const providerId of selection) {
+      let updated
+      try {
+        const current = await databases.getDocument(config.databaseId, config.collectionId, providerId)
+        if (current.status === status) {
+          result.skipped++
+          continue
+        }
+        updated = await databases.updateDocument(config.databaseId, config.collectionId, providerId, { status })
+        result.processed++
+      } catch (error) {
+        console.error(`Failed to update provider ${providerId} status`, error)
+        result.failed++
+        continue
+      }
+
+      try {
+        if (emailsSent > 0) await wait(BULK_EMAIL_SPACING_MS)
+        emailsSent++
+        await sendProviderStatusEmail({
+          name: updated.name,
+          email: updated.email,
+          specialty: updated.specialty,
+          eventName: await getEventName(updated.eventId),
+          status,
+        })
+      } catch (emailError) {
+        console.error(`Failed to send status email to provider ${providerId}`, emailError)
+        result.emailFailed++
+      }
+    }
+  } catch (error) {
+    console.error('Failed to bulk update provider statuses', error)
+    return { ...bulkError('Impossible de modifier les candidatures.'), ...pickCounts(result) }
+  }
+
+  if (result.processed > 0) revalidateProviderPaths()
+  result.success = result.failed === 0 && result.emailFailed === 0
+  return result
+}
+
+function pickCounts({ processed, skipped, failed, emailFailed }: BulkActionResult) {
+  return { processed, skipped, failed, emailFailed }
+}
+
+export async function bulkDeleteProviderApplications(providerIds: string[]): Promise<BulkActionResult> {
+  if (!(await requireAdminSession())) {
+    return bulkError('Non autorisé.')
+  }
+
+  const selection = normalizeSelection(providerIds)
+  if ('error' in selection) {
+    return bulkError(selection.error)
+  }
+
+  const config = getProvidersConfig()
+  if ('error' in config) {
+    return bulkError(config.error)
+  }
+
+  const result: BulkActionResult = { success: true, processed: 0, skipped: 0, failed: 0, emailFailed: 0 }
+
+  try {
+    const { databases } = await createAdminClient()
+    for (const providerId of selection) {
+      try {
+        await databases.deleteDocument(config.databaseId, config.collectionId, providerId)
+        result.processed++
+      } catch (error) {
+        console.error(`Failed to delete provider application ${providerId}`, error)
+        result.failed++
+      }
+    }
+  } catch (error) {
+    console.error('Failed to bulk delete provider applications', error)
+    return { ...bulkError('Impossible de supprimer les candidatures.'), ...pickCounts(result) }
+  }
+
+  if (result.processed > 0) revalidateProviderPaths()
+  result.success = result.failed === 0
+  return result
+}
+
 export async function deleteProviderApplication(providerId: string): Promise<ActionResult> {
   if (!(await requireAdminSession())) {
     return { success: false, error: 'Non autorisé.' }
