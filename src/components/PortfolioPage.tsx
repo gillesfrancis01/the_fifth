@@ -1,13 +1,14 @@
 'use client'
 import React from 'react'
 import Image from 'next/image'
-import useConstants from '@/hooks/useConstants'
+import usePortfolio from '@/hooks/usePortfolio'
+import type { PortfolioItem } from '@/types'
 
 import PortfolioList from '@/components/PortfolioList'
 import { useLanguage } from '@/context/LanguageContext'
-const Page = () => {
+const PortfolioPage = ({ portfolio }: { portfolio: PortfolioItem[] | null }) => {
   const { t } = useLanguage()
-  const { Portfolio } = useConstants()
+  const Portfolio = usePortfolio(portfolio)
   return (
     <div className="flex flex-col ">
         <div className='text-center '>
@@ -22,4 +23,4 @@ const Page = () => {
   )
 }
 
-export default Page
+export default PortfolioPage

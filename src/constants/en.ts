@@ -186,21 +186,21 @@ export const Portfolio = [
     {
         id:1,
         name: "Annual Sales Conference",
-        image: '/event1.png',
+        image: '/portfolio/event1.jpg',
         client:'Lashes By Laura',
         description:'The Annual Sales Conference brought together experts and professionals for interactive workshops, inspiring talks, and powerful networking moments—an unforgettable gathering focused on innovation, strategy, and shared success.'
     },
     {
         id:2,
         name: "Birthday Party",
-        image: '/event2.png',
+        image: '/portfolio/event2.jpg',
         client:'Anonymous',
         description:'A night to remember! This exclusive private party featured dazzling lights, live DJ sets, gourmet treats, and a vibrant crowd. Laughter, dancing, and unforgettable vibes made it the ultimate celebration for our special guests',
     },
     {
         id:3,
         name: "Wedding Party",
-        image: '/event3.png',
+        image: '/portfolio/event3.jpg',
         client:'Anonymous',
         description:'A timeless celebration of love, filled with elegance, joy, and unforgettable moments. Surrounded by family and friends, the couple said "I do" under a romantic floral arch, followed by an enchanting evening of fine dining, dancing, and heartfelt toasts.',
     }

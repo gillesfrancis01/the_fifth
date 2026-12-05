@@ -2,7 +2,8 @@
 import React from 'react'
 import Image from 'next/image'
 import Slider from 'react-slick'
-import useConstants from '@/hooks/useConstants'
+import usePortfolio from '@/hooks/usePortfolio'
+import type { PortfolioItem } from '@/types'
 import "slick-carousel/slick/slick.css"
 import "slick-carousel/slick/slick-theme.css"
 import Link from 'next/link'
@@ -50,8 +51,8 @@ const settings = {
         }
     ]
 }
-const PortfolioFull = () => {
-  const { Portfolio } = useConstants()
+const PortfolioFull = ({ portfolio }: { portfolio: PortfolioItem[] | null }) => {
+  const Portfolio = usePortfolio(portfolio)
   return (
     <div className='text-center font-Poppins '>
 

@@ -187,21 +187,21 @@ export const Portfolio = [
   {
     id: 1,
     name: "Conferencia Anual de Ventas",
-    image: "/event1.png",
+    image: "/portfolio/event1.jpg",
     client: "Lashes By Laura",
     description: "Talleres interactivos, charlas inspiradoras y networking de alto nivel en una jornada enfocada en innovación y éxito colectivo."
   },
   {
     id: 2,
     name: "Fiesta de Cumpleaños Privada",
-    image: "/event2.png",
+    image: "/portfolio/event2.jpg",
     client: "Anónimo",
     description: "Luces deslumbrantes, DJ en vivo, delicias gourmet y un ambiente vibrante: la mejor celebración para nuestros invitados especiales."
   },
   {
     id: 3,
     name: "Boda",
-    image: "/event3.png",
+    image: "/portfolio/event3.jpg",
     client: "Anónimo",
     description: "Una celebración mágica de amor con elegancia, emociones y momentos inolvidables, desde el altar floral hasta el brindis final."
   }

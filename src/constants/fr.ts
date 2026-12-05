@@ -184,21 +184,21 @@ export const Portfolio = [
   {
     id: 1,
     name: "Conférence Annuelle des Ventes",
-    image: "/event1.png",
+    image: "/portfolio/event1.jpg",
     client: "Lashes By Laura",
     description: "Des ateliers interactifs, des conférences inspirantes et du réseautage stratégique pour une journée dédiée à l’innovation et à la réussite collective."
   },
   {
     id: 2,
     name: "Soirée d’Anniversaire Privée",
-    image: "/event2.png",
+    image: "/portfolio/event2.jpg",
     client: "Anonyme",
     description: "Lumières étincelantes, DJ live, gourmandises, et une ambiance électrisante. Une fête inoubliable pour célébrer la vie en grand."
   },
   {
     id: 3,
     name: "Cérémonie de Mariage",
-    image: "/event3.png",
+    image: "/portfolio/event3.jpg",
     client: "Anonyme",
     description: "Un moment de pure émotion sous une arche florale romantique, suivi d’un dîner raffiné et de danses jusqu’au bout de la nuit."
   }

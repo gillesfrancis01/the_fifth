@@ -6,12 +6,13 @@ import Hero from "@/components/Hero";
 import Partners from "@/components/Partners";
 
 import PortfolioList from "@/components/PortfolioList";
-import useConstants from "@/hooks/useConstants";
+import usePortfolio from "@/hooks/usePortfolio";
+import type { PortfolioItem } from "@/types";
 import { Separator } from "@/components/Separator";
 import TestimonialFull from "@/components/TestimonialFull";
 
-export default function Home() {
-  const { Portfolio } = useConstants()
+export default function HomePage({ portfolio }: { portfolio: PortfolioItem[] | null }) {
+  const Portfolio = usePortfolio(portfolio)
   return (
     <div className="flex flex-col w-full overflow-hidden">
       <Hero />

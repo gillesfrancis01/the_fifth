@@ -64,12 +64,25 @@ export interface service {
     description: string,
 }
 export interface portfolio {
-    id: number,
+    id: number | string,
     name: string,
     image: string,
     client: string,
     description: string
 }
+/** A portfolio project stored in the Appwrite `portfolio` collection. */
+export interface PortfolioItem {
+    $id: string
+    name_fr: string
+    name_en: string
+    client?: string | null
+    description_fr: string
+    description_en: string
+    /** Appwrite file ID in the events bucket (or a site path such as /portfolio/event1.jpg). */
+    image: string
+    $createdAt?: string
+}
+
 export interface testimonial {
     id: number,
     userImg: string,

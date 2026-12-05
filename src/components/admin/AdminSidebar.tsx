@@ -11,6 +11,7 @@ import {
   PiTag,
   PiImage,
   PiBriefcase,
+  PiSquaresFour,
   PiCaretLeftBold,
   PiCaretRightBold,
   PiQrCode,
@@ -26,6 +27,7 @@ const links = [
   { href: '/admin/scanners', label: 'Scanners', icon: PiQrCode },
   { href: '/admin/customers', label: 'Clients & invités', icon: PiUsersThree },
   { href: '/admin/gallery', label: 'Galerie', icon: PiImage },
+  { href: '/admin/portfolio', label: 'Portfolio', icon: PiSquaresFour },
   { href: '/admin/providers', label: 'Prestataires', icon: PiBriefcase },
   { href: '/admin/dashboard#stats', label: 'Statistiques', icon: PiChartLineUp },
 ] as const

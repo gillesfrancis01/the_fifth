@@ -44,7 +44,7 @@ Every environment variable is listed and explained in [`.env.example`](.env.exam
 - English, French and Spanish (language switcher in the header; translations in `src/context/LanguageContext.tsx` and `src/constants`)
 
 **Back office** (`/admin`, password protected with `ADMIN_PASSWORD`)
-- Dashboard, events, tickets, reservations, customers, promo codes, gallery, provider applications and scanner accounts
+- Dashboard, events, tickets, reservations, customers, promo codes, gallery, portfolio, provider applications and scanner accounts
 - Live refresh when tickets or reservations change
 
 **Door check-in** (`/scan`)
@@ -77,6 +77,18 @@ The site is a standard Next.js app and deploys to any Node.js host that supports
 2. Use `npm run build` as the build command and `npm start` to serve it (Vercel detects this automatically).
 3. In Resend, verify the domain of the sender address (`TICKETING_EMAIL_FROM`).
 4. In Appwrite, add the production domain as a web platform for the project.
+
+## Portfolio collection
+
+The portfolio (home, Portfolio and Service pages) is managed from `/admin/portfolio` and stored in the
+Appwrite collection `portfolio`. To create it in a new Appwrite project (safe to run again; it only
+creates what is missing and imports the default projects when the collection is empty):
+
+```bash
+node --env-file=.env scripts/setup-portfolio-collection.mjs
+```
+
+If the collection cannot be read, the site shows the built-in projects from `src/constants`.
 
 ## Brevo newsletter sync
 
