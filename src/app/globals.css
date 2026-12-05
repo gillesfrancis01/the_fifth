@@ -149,3 +149,16 @@ textarea {
   animation: scaleFade 0.25s ease-out;
 }
 
+
+/* Native drop-down lists: the site is dark, so ask the browser for its dark
+   list and give every option an explicit dark background. Without this,
+   Chrome on Windows drew the inherited white text on a white list. */
+select {
+  color-scheme: dark;
+}
+
+select option,
+select optgroup {
+  background-color: #111111;
+  color: #f8f5f0;
+}

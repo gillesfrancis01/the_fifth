@@ -205,7 +205,7 @@ export default function DevenirPrestatairePage() {
                   <select
                     value={specialty}
                     onChange={(e) => setSpecialty(e.target.value)}
-                    className="w-full border-b border-white/20 bg-transparent py-3 text-sm text-white outline-none transition focus:border-main bg-neutral-950 animate-in fade-in duration-300"
+                    className="w-full border-b border-white/20 bg-neutral-950 py-3 text-sm text-white outline-none transition focus:border-main animate-in fade-in duration-300"
                   >
                     <option value="DJ (House, Deep House, Afro, Tech, Open Format, etc.)">DJ (House, Deep House, Afro, Tech, Open Format, etc.)</option>
                     <option value="Chanteur / Chanteuse">Chanteur / Chanteuse</option>
