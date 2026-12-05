@@ -1,5 +1,6 @@
 import { createHash } from 'crypto'
 import { cookies } from 'next/headers'
+import { safeEqual } from '@/utils/safeCompare'
 
 export function getExpectedAdminToken(): string {
   const password = process.env.ADMIN_PASSWORD
@@ -17,7 +18,7 @@ export function isValidAdminSession(token: string | undefined): boolean {
   }
 
   try {
-    return token === getExpectedAdminToken()
+    return safeEqual(token, getExpectedAdminToken())
   } catch (error) {
     console.error('Unable to validate admin session:', error)
     return false
