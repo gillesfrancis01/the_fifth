@@ -12,7 +12,7 @@ async function getAllEvents() {
         const {documents: events } = await databases.listDocuments(
             process.env.NEXT_PUBLIC_DATABASE,
             process.env.NEXT_PUBLIC_APPWRITE_COLLECTION_EVENTS,
-            [Query.orderDesc('date')]
+            [Query.orderDesc('date'), Query.limit(1000)]
 
         );
         return events as unknown as events[]

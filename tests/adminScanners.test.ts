@@ -22,6 +22,7 @@ vi.mock('node-appwrite', () => ({
   ID: { unique: () => 'mock-unique-id' },
   Query: {
     orderDesc: (field: string) => `orderDesc(${field})`,
+    limit: (value: number) => `limit(${value})`,
     equal: (field: string, value: any) => `equal(${field},${value})`,
   },
 }))

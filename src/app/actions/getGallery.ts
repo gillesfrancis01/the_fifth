@@ -19,7 +19,7 @@ async function getGallery() {
         const { documents: galleries } = await databases.listDocuments(
             process.env.NEXT_PUBLIC_DATABASE!,
             galleryCollectionId,
-            [Query.orderDesc('$createdAt')]
+            [Query.orderDesc('$createdAt'), Query.limit(1000)]
         );
         return galleries as unknown as Gallery[];
     } catch (error) {

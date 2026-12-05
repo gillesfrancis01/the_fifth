@@ -27,6 +27,7 @@ vi.mock('node-appwrite', () => {
     },
     Query: {
       orderDesc: (field: string) => `orderDesc(${field})`,
+      limit: (value: number) => `limit(${value})`,
       equal: (field: string, value: any) => `equal(${field},${value})`,
     },
   }
@@ -78,7 +79,7 @@ describe('promo actions', () => {
       expect(mockListDocuments).toHaveBeenCalledWith(
         'test-db-id',
         'test-coll-promo-id',
-        ['orderDesc($createdAt)']
+        ['orderDesc($createdAt)', 'limit(1000)']
       )
     })
 

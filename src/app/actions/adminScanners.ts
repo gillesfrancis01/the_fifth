@@ -81,6 +81,7 @@ export async function getScanners(): Promise<ScannerSummary[]> {
     const { databases } = await createAdminClient()
     const { documents } = await databases.listDocuments(config.databaseId, config.collectionId, [
       Query.orderDesc('$createdAt'),
+      Query.limit(1000),
     ])
     return (documents as unknown as Scanner[]).map(({ passwordHash, passwordSalt, ...rest }) => rest)
   } catch (error) {

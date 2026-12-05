@@ -1,5 +1,6 @@
 'use server'
-import { Reservation, Ticket, TicketWithAvailability } from "@/types";
+import { Ticket, TicketWithAvailability } from "@/types";
+import { countSoldByTicket } from "@/utils/ticketAvailability";
 import { createAdminClient } from "../../../config/appwrite"
 
 import { Query } from "node-appwrite";
@@ -18,22 +19,7 @@ async function getAllTickets(id:string): Promise<TicketWithAvailability[]> {
             ]
 
         );
-        const {documents: reservations} = await databases.listDocuments(
-            process.env.NEXT_PUBLIC_DATABASE,
-            process.env.NEXT_PUBLIC_APPWRITE_COLLECTION_RESERVATION,
-            [
-                Query.equal('event_ID', [id])
-            ]
-        );
-
-        const soldByTicket = new Map<string, number>();
-
-        (reservations as unknown as Reservation[]).forEach((reservation) => {
-            soldByTicket.set(
-                reservation.ticket_ID,
-                (soldByTicket.get(reservation.ticket_ID) ?? 0) + 1
-            );
-        });
+        const soldByTicket = await countSoldByTicket(databases, id);
 
         return (tickets as unknown as Ticket[]).map((ticket) => {
             const quantity = typeof ticket.quantity === 'number' ? ticket.quantity : Number(ticket.quantity ?? 0);

@@ -19,7 +19,7 @@ export async function getPromoCodes() {
         const { documents } = await databases.listDocuments(
             process.env.NEXT_PUBLIC_DATABASE!,
             PROMO_COLLECTION_ID,
-            [Query.orderDesc('$createdAt')]
+            [Query.orderDesc('$createdAt'), Query.limit(1000)]
         )
 
         return documents as unknown as PromoCode[]
