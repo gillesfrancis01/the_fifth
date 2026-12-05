@@ -85,7 +85,8 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    let finalAmount = ticketDoc.price * ticketQuantity
+    const subtotal = ticketDoc.price * ticketQuantity
+    let finalAmount = subtotal
 
     // Server-side Promo Validation
     if (promoCode) {
@@ -112,6 +113,8 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    const discount = subtotal - finalAmount
+
     // Calculate and apply taxes
     const taxRate = PROV_TAX_RATES[province as string] ?? 0.0
     const taxAmount = finalAmount * taxRate
@@ -132,7 +135,12 @@ export async function POST(req: NextRequest) {
         email: buyerEmail,
         phone: buyerPhone,
         quantity: ticketQuantity,
-        promoCode: promoCode || null
+        promoCode: promoCode || null,
+        // Price breakdown, read by the admin statistics (promo code discounts).
+        subtotalCents: Math.round(subtotal * 100),
+        discountCents: Math.round(discount * 100),
+        taxCents: Math.round(taxAmount * 100),
+        province: typeof province === 'string' ? province.slice(0, 10) : null,
       },
       receipt_email: buyerEmail,
     })

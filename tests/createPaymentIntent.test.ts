@@ -80,6 +80,26 @@ describe('create-payment-intent only opens payments that can be fulfilled', () =
     expect(args.amount).toBe(Math.round(30 * 2 * 1.14975 * 100))
     expect(args.receipt_email).toBe('marie@example.com')
     expect(args.metadata).toMatchObject({ ticketId: 'tkt1', eventId: 'evt1', email: 'marie@example.com' })
+    // Price breakdown kept for the admin statistics.
+    expect(args.metadata).toMatchObject({
+      subtotalCents: 6000,
+      discountCents: 0,
+      taxCents: Math.round(60 * 0.14975 * 100),
+      province: 'QC',
+    })
+  })
+
+  it('stores the promo code discount in the payment metadata', async () => {
+    mockListDocuments.mockImplementation((_db: string, col: string) =>
+      Promise.resolve({
+        documents: col === 'promos' ? [{ code: 'NOEL', type: 'percentage', value: 25, active: true }] : [],
+      })
+    )
+
+    await call({ ...baseBody, promoCode: 'NOEL' })
+
+    const args = mockCreatePaymentIntent.mock.calls.at(-1)![0]
+    expect(args.metadata).toMatchObject({ promoCode: 'NOEL', subtotalCents: 6000, discountCents: 1500 })
   })
 
   it('refuses a ticket that does not belong to the requested event', async () => {

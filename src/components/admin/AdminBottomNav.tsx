@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation'
 import {
   PiCalendarBlank,
   PiChartLineUp,
+  PiChartBar,
   PiMaskHappy,
   PiTicket,
   PiTag,
@@ -32,7 +33,7 @@ const moreLinks = [
   { href: '/admin/gallery', label: 'Galerie', icon: PiImage },
   { href: '/admin/portfolio', label: 'Portfolio', icon: PiSquaresFour },
   { href: '/admin/providers', label: 'Prestataires', icon: PiBriefcase },
-  { href: '/admin/dashboard#stats', label: 'Statistiques', icon: PiChartLineUp },
+  { href: '/admin/statistics', label: 'Statistiques', icon: PiChartBar },
 ] as const
 
 function isLinkActive(pathname: string | null, href: string) {

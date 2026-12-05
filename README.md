@@ -44,7 +44,7 @@ Every environment variable is listed and explained in [`.env.example`](.env.exam
 - English, French and Spanish (language switcher in the header; translations in `src/context/LanguageContext.tsx` and `src/constants`)
 
 **Back office** (`/admin`, password protected with `ADMIN_PASSWORD`)
-- Dashboard, events, tickets, reservations, customers, promo codes, gallery, portfolio, provider applications and scanner accounts
+- Dashboard, statistics (sales, attendance, promo codes, site visits), events, tickets, reservations, customers, promo codes, gallery, portfolio, provider applications and scanner accounts
 - Live refresh when tickets or reservations change
 
 **Door check-in** (`/scan`)
@@ -89,6 +89,16 @@ node --env-file=.env scripts/setup-portfolio-collection.mjs
 ```
 
 If the collection cannot be read, the site shows the built-in projects from `src/constants`.
+
+## Statistics and visit counter
+
+`/admin/statistics` reads reservations from Appwrite and payment amounts from Stripe. Site visits are
+counted without cookies by `POST /api/visit` (no IP stored; see
+`docs/superpowers/specs/2026-12-05-admin-statistics-design.md`) into three Appwrite collections, created with:
+
+```bash
+node --env-file=.env scripts/setup-stats-collections.mjs
+```
 
 ## Brevo newsletter sync
 

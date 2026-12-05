@@ -26,7 +26,7 @@ export const privacyPolicy: Record<LegalLang, LegalDocument> = {
   en: {
     title: 'Privacy Policy',
     updatedLabel: 'Last updated',
-    updated: 'November 9, 2026',
+    updated: 'December 5, 2026',
     intro: [
       'The Fifth Event (“The Fifth”, “we”, “us”) organizes events and sells tickets through this website. This policy explains what personal information we collect, why we collect it, who we share it with, and the choices and rights you have, in accordance with Québec’s Act respecting the protection of personal information in the private sector and Canada’s anti-spam legislation.',
       'By using this website, you acknowledge this policy. If you do not agree with it, please do not submit your personal information.',
@@ -49,6 +49,7 @@ export const privacyPolicy: Record<LegalLang, LegalDocument> = {
           'Event entry: when your ticket’s QR code is scanned at the door, we record that your ticket was used. Scanning is done by our authorized staff.',
           'Photos and videos: we photograph and film our events and publish some of them in our gallery and on our social media. If you appear in a picture and want it removed, contact us.',
           'Technical information: our website uses essential cookies only for the secure sessions of our administrators and door staff. Your browser may also store a small value to remember that you have already seen our newsletter pop-up. We do not use advertising or audience-tracking cookies. Videos from YouTube embedded in our gallery may set their own cookies once you play them.',
+          'Visit statistics: to know how many people visit the site and which pages they view, we count page views and daily visitors without any cookie. Your IP address and browser are only used, at the time of the visit, to compute a code that cannot be traced back to you; that code changes every day and is deleted after 48 hours, and your IP address is never stored. We keep only totals per day and per page. Visits from browsers that ask not to be tracked (Do Not Track or Global Privacy Control) are not counted.',
         ],
       },
       {
@@ -137,7 +138,7 @@ export const privacyPolicy: Record<LegalLang, LegalDocument> = {
   fr: {
     title: 'Politique de confidentialité',
     updatedLabel: 'Dernière mise à jour',
-    updated: '9 novembre 2026',
+    updated: '5 décembre 2026',
     intro: [
       'The Fifth Event (« The Fifth », « nous ») organise des événements et vend des billets par l’entremise de ce site Web. La présente politique explique quels renseignements personnels nous recueillons, pourquoi, avec qui nous les partageons, ainsi que vos choix et vos droits, conformément à la Loi sur la protection des renseignements personnels dans le secteur privé du Québec et à la législation canadienne anti-pourriel.',
       'En utilisant ce site, vous prenez connaissance de la présente politique. Si vous n’êtes pas d’accord, veuillez ne pas transmettre vos renseignements personnels.',
@@ -159,7 +160,8 @@ export const privacyPolicy: Record<LegalLang, LegalDocument> = {
           'Infolettre : votre adresse courriel et, si vous avez acheté un billet et choisi de recevoir nos nouvelles, votre nom.',
           'Entrée à l’événement : lorsque le code QR de votre billet est lu à l’entrée, nous enregistrons que votre billet a été utilisé. La lecture est effectuée par notre personnel autorisé.',
           'Photos et vidéos : nous photographions et filmons nos événements et en publions une partie dans notre galerie et sur nos réseaux sociaux. Si vous apparaissez sur une image et souhaitez qu’elle soit retirée, contactez-nous.',
-          'Renseignements techniques : notre site n’utilise que des témoins (cookies) essentiels, pour les sessions sécurisées de nos administrateurs et du personnel à l’entrée. Votre navigateur peut aussi conserver une petite valeur indiquant que vous avez déjà vu la fenêtre d’inscription à l’infolettre. Nous n’utilisons pas de témoins publicitaires ni de mesure d’audience. Les vidéos YouTube intégrées à notre galerie peuvent déposer leurs propres témoins lorsque vous les lisez.',
+          'Renseignements techniques : notre site n’utilise que des témoins (cookies) essentiels, pour les sessions sécurisées de nos administrateurs et du personnel à l’entrée. Votre navigateur peut aussi conserver une petite valeur indiquant que vous avez déjà vu la fenêtre d’inscription à l’infolettre. Nous n’utilisons pas de témoins publicitaires ni de témoins de mesure d’audience. Les vidéos YouTube intégrées à notre galerie peuvent déposer leurs propres témoins lorsque vous les lisez.',
+          'Statistiques de visite : pour savoir combien de personnes visitent le site et quelles pages elles consultent, nous comptons les pages vues et les visiteurs par jour, sans aucun témoin. Votre adresse IP et votre navigateur servent seulement, au moment de la visite, à calculer un code qui ne permet pas de vous identifier ; ce code change chaque jour et est effacé après 48 heures, et votre adresse IP n’est jamais conservée. Nous ne gardons que des totaux par jour et par page. Les visites des navigateurs qui demandent à ne pas être suivis (« Do Not Track » ou « Global Privacy Control ») ne sont pas comptées.',
         ],
       },
       {

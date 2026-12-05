@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import {
   PiCalendarBlank,
   PiChartLineUp,
+  PiChartBar,
   PiMaskHappy,
   PiTicket,
   PiUsersThree,
@@ -29,7 +30,7 @@ const links = [
   { href: '/admin/gallery', label: 'Galerie', icon: PiImage },
   { href: '/admin/portfolio', label: 'Portfolio', icon: PiSquaresFour },
   { href: '/admin/providers', label: 'Prestataires', icon: PiBriefcase },
-  { href: '/admin/dashboard#stats', label: 'Statistiques', icon: PiChartLineUp },
+  { href: '/admin/statistics', label: 'Statistiques', icon: PiChartBar },
 ] as const
 
 interface AdminSidebarProps {
