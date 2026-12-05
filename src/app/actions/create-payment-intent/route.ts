@@ -3,8 +3,14 @@ import Stripe from 'stripe'
 import { createAdminClient } from "../../../../config/appwrite"
 import { Query } from "node-appwrite"
 import { PromoCode } from "@/types"
+import { countSoldByTicket } from "@/utils/ticketAvailability"
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string,)
+
+// Stripe refuses card payments below 0.50 CAD.
+const MIN_CHARGE_CENTS = 50
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 const PROV_TAX_RATES: Record<string, number> = {
   QC: 0.14975,
@@ -22,24 +28,62 @@ const PROV_TAX_RATES: Record<string, number> = {
   YT: 0.05,
 }
 
+function badRequest(error: string) {
+  return NextResponse.json({ error }, { status: 400 })
+}
+
+function text(value: unknown) {
+  return typeof value === 'string' ? value.trim() : ''
+}
+
+// The client only says what it wants to buy; the price, availability and event
+// all come from Appwrite, and a payment is only opened if it can be fulfilled.
 export async function POST(req: NextRequest) {
   try {
     const { ticket, name, email, phone, quantity, promoCode, eventId, province } = await req.json()
 
-    if (!ticket?.$id) {
-      return NextResponse.json({ error: 'Ticket invalide' }, { status: 400 })
+    const buyerName = text(name)
+    const buyerEmail = text(email)
+    const buyerPhone = text(phone)
+
+    if (!ticket?.$id || !text(eventId)) {
+      return badRequest('Ticket invalide')
+    }
+    if (!buyerName || !buyerPhone || !EMAIL_PATTERN.test(buyerEmail)) {
+      return badRequest('Veuillez renseigner un nom, un courriel valide et un numéro de téléphone.')
     }
 
-    const ticketQuantity = Math.max(1, Number(quantity ?? 1))
-    const { databases } = await createAdminClient()
+    const ticketQuantity = Number(quantity)
+    if (!Number.isInteger(ticketQuantity) || ticketQuantity < 1) {
+      return badRequest('Quantité invalide')
+    }
 
-    // Le prix vient toujours d'Appwrite, jamais du client, pour empêcher
-    // la falsification du montant payé.
-    const ticketDoc = await databases.getDocument(
-      process.env.NEXT_PUBLIC_DATABASE!,
-      process.env.NEXT_PUBLIC_APPWRITE_COLLECTION_TICKET!,
-      ticket.$id
-    )
+    const { databases } = await createAdminClient()
+    const databaseId = process.env.NEXT_PUBLIC_DATABASE!
+
+    const [ticketDoc, eventDoc] = await Promise.all([
+      databases.getDocument(databaseId, process.env.NEXT_PUBLIC_APPWRITE_COLLECTION_TICKET!, ticket.$id),
+      databases.getDocument(databaseId, process.env.NEXT_PUBLIC_APPWRITE_COLLECTION_EVENTS!, eventId),
+    ])
+
+    const ticketEventId = typeof ticketDoc.event === 'string' ? ticketDoc.event : ticketDoc.event?.$id
+    if (ticketEventId !== eventDoc.$id) {
+      return badRequest('Ce billet ne correspond pas à cet événement.')
+    }
+    if (new Date(eventDoc.date).getTime() < Date.now()) {
+      return badRequest('Cet événement est terminé.')
+    }
+    if (ticketDoc.available !== true) {
+      return badRequest('Ce billet n’est pas disponible à la vente.')
+    }
+
+    const sold = (await countSoldByTicket(databases, eventDoc.$id)).get(ticketDoc.$id) ?? 0
+    const remaining = Math.max(Number(ticketDoc.quantity ?? 0) - sold, 0)
+    if (ticketQuantity > remaining) {
+      return badRequest(
+        remaining === 0 ? 'Ce billet est épuisé.' : `Il ne reste que ${remaining} billet${remaining > 1 ? 's' : ''}.`
+      )
+    }
 
     let finalAmount = ticketDoc.price * ticketQuantity
 
@@ -47,7 +91,7 @@ export async function POST(req: NextRequest) {
     if (promoCode) {
       try {
         const { documents } = await databases.listDocuments(
-          process.env.NEXT_PUBLIC_DATABASE!,
+          databaseId,
           process.env.NEXT_PUBLIC_APPWRITE_COLLECTION_PROMO_CODES!,
           [
             Query.equal('code', promoCode),
@@ -58,7 +102,7 @@ export async function POST(req: NextRequest) {
         if (documents.length > 0) {
           const promo = documents[0] as unknown as PromoCode
           if (promo.type === 'percentage') {
-            finalAmount = finalAmount - (finalAmount * (promo.value / 100))
+            finalAmount = finalAmount - (finalAmount * (Math.min(promo.value, 100) / 100))
           } else if (promo.type === 'fixed') {
             finalAmount = Math.max(0, finalAmount - promo.value)
           }
@@ -73,24 +117,29 @@ export async function POST(req: NextRequest) {
     const taxAmount = finalAmount * taxRate
     finalAmount = finalAmount + taxAmount
 
+    const amountInCents = Math.round(finalAmount * 100) // Stripe expects integers
+    if (amountInCents < MIN_CHARGE_CENTS) {
+      return badRequest('Ce billet ne peut pas être acheté en ligne (montant inférieur au minimum de paiement). Veuillez nous contacter.')
+    }
+
     const paymentIntent = await stripe.paymentIntents.create({
-      amount: Math.round(finalAmount * 100), // Stripe expects integers
+      amount: amountInCents,
       currency: 'cad',
       metadata: {
-        ticketId: ticket.$id,
-        eventId,
-        name,
-        phone,
+        ticketId: ticketDoc.$id,
+        eventId: eventDoc.$id,
+        name: buyerName,
+        email: buyerEmail,
+        phone: buyerPhone,
         quantity: ticketQuantity,
         promoCode: promoCode || null
       },
-      receipt_email: email,
+      receipt_email: buyerEmail,
     })
 
     return NextResponse.json({ clientSecret: paymentIntent.client_secret })
   } catch (error) {
     console.error('Payment intent error:', error)
-    const message = error instanceof Error ? error.message : 'Erreur inconnue'
-    return NextResponse.json({ error: message }, { status: 500 })
+    return NextResponse.json({ error: 'Impossible de créer le paiement. Veuillez réessayer.' }, { status: 500 })
   }
 }

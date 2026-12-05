@@ -286,7 +286,7 @@ const EventPage = ({ event, tickets }: EventPageProps) => {
     if (data.clientSecret) {
       setClientSecret(data.clientSecret)
     } else {
-      alert('Erreur lors de la création du paiement.')
+      alert(data.error || 'Erreur lors de la création du paiement.')
     }
   }
 

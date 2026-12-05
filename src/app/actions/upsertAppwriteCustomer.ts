@@ -3,6 +3,7 @@
 import { Query } from 'appwrite'
 import { createAdminClient } from '../../../config/appwrite'
 import { ID } from 'node-appwrite'
+import { createHash } from 'node:crypto'
 import type { events, Ticket } from '@/types'
 import { sendTicketConfirmationEmail } from '@/utils/sendTicketEmail'
 import { syncContactToBrevo } from '@/utils/brevo'
@@ -17,6 +18,20 @@ interface CustomerInfo {
   quantity: number
   // Only true when the customer ticked the opt-in box at checkout.
   newsletterConsent?: boolean
+}
+
+// A paid reservation gets an id derived from its Stripe payment, so replaying the
+// same payment (page reload, double submit, forged request) hits Appwrite's
+// "document already exists" error instead of creating more tickets. Manual
+// bookings have no payment and keep random ids.
+function reservationIdFor(paymentIntent: string, index: number) {
+  if (!/^pi_[A-Za-z0-9]+$/.test(paymentIntent)) return ID.unique()
+  const id = `${paymentIntent}_${index}`
+  return id.length <= 36 ? id : createHash('sha256').update(id).digest('hex').slice(0, 36)
+}
+
+function isAlreadyExists(error: unknown) {
+  return (error as { code?: number } | null)?.code === 409
 }
 
 export async function upsertAppwriteCustomer({
@@ -63,10 +78,9 @@ export async function upsertAppwriteCustomer({
   const eventDoc = (await databases.getDocument(dbId, eventCol, eventId)) as unknown as events
   const ticketDoc = (await databases.getDocument(dbId, ticketCol, ticketId)) as unknown as Ticket
 
-  const reservationPromises = []
-  for (let i = 0; i < Math.max(1, quantity); i += 1) {
-    reservationPromises.push(
-      databases.createDocument(dbId, reservationCol, ID.unique(), {
+  const attempts = await Promise.allSettled(
+    Array.from({ length: Math.max(1, quantity) }, (_, i) =>
+      databases.createDocument(dbId, reservationCol, reservationIdFor(paymentIntent, i), {
         customer_ID: customerId,
         event_ID: eventId,
         ticket_ID: ticketId,
@@ -74,9 +88,17 @@ export async function upsertAppwriteCustomer({
         available: true,
       })
     )
+  )
+
+  const reservations = []
+  for (const attempt of attempts) {
+    if (attempt.status === 'fulfilled') reservations.push(attempt.value)
+    else if (!isAlreadyExists(attempt.reason)) throw attempt.reason
   }
 
-  const reservations = await Promise.all(reservationPromises)
+  // Everything for this payment was already created by an earlier call:
+  // do not email the tickets or sync the newsletter again.
+  if (reservations.length === 0) return
 
   if (newsletterConsent) {
     try {
