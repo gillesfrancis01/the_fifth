@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Poppins } from "next/font/google";
-import SubscriptionModal from "@/components/SubscriptionModal";
 import { LanguageProvider } from "@/context/LanguageContext";
 
 export const metadata: Metadata = {
@@ -24,7 +23,6 @@ export default function RootLayout({
     <html lang="en" className={PoppinsFont.className}>
       <body>
         <LanguageProvider>
-          <SubscriptionModal />
           {children}
         </LanguageProvider>
       </body>
