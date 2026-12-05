@@ -8,9 +8,11 @@ import useConstants from '@/hooks/useConstants'
 import Link from 'next/link'
 import Suscribe from './Suscribe'
 import { useLanguage } from '@/context/LanguageContext'
-import { FaInstagram } from 'react-icons/fa'
+import { useSiteSettings } from '@/context/SiteSettingsContext'
+import { FaInstagram, FaTiktok } from 'react-icons/fa'
 export const Footer = () => {
   const { t } = useLanguage()
+  const settings = useSiteSettings()
   const { SideBarMenu } = useConstants()
   return (
     <div>
@@ -21,10 +23,10 @@ export const Footer = () => {
         </h3>
         <p className='max-md:w-[70vw] mb-20 m-auto mt-10'>From concept to celebration, we bring your vision to life with precision, passion, and a touch of luxury. Let’s make every moment unforgettable.</p>
         <div className='flex text-3xl mb-10 gap-5 w-40 max-md:m-auto mt-10 '>
-       <Link href="https://www.facebook.com/profile.php?id=61555262770004" className='p-2  bg-white text-black rounded-full '>  <FaFacebookF /></Link> 
-       <Link href='https://www.instagram.com/the_fifth_event/' className='p-2  bg-white/10  rounded-full'> <FaInstagram /></Link> 
-
-       <Link href="https://www.youtube.com/@THEFIFTHEVENT" className='p-2  bg-white text-black rounded-full'> <BsYoutube /> </Link> 
+       {settings.facebookUrl && <Link href={settings.facebookUrl} aria-label="Facebook" className='p-2  bg-white text-black rounded-full '>  <FaFacebookF /></Link>}
+       {settings.instagramUrl && <Link href={settings.instagramUrl} aria-label="Instagram" className='p-2  bg-white/10  rounded-full'> <FaInstagram /></Link>}
+       {settings.youtubeUrl && <Link href={settings.youtubeUrl} aria-label="YouTube" className='p-2  bg-white text-black rounded-full'> <BsYoutube /> </Link>}
+       {settings.tiktokUrl && <Link href={settings.tiktokUrl} aria-label="TikTok" className='p-2  bg-white/10  rounded-full'> <FaTiktok /> </Link>}
 
        </div>
       </div>

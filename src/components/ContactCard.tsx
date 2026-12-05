@@ -4,9 +4,12 @@ import { FormEvent, useEffect, useRef, useState, useTransition } from 'react'
 import { FaMapMarkerAlt, FaEnvelope, FaPhoneAlt, FaPaperPlane } from 'react-icons/fa'
 import { createContactMessage } from '@/app/actions/contact'
 import { useLanguage } from '@/context/LanguageContext'
+import { useSiteSettings } from '@/context/SiteSettingsContext'
+import { phoneHref } from '@/utils/siteSettingsShared'
 
 export default function ContactCard() {
   const { t } = useLanguage()
+  const settings = useSiteSettings()
   const [isPending, startTransition] = useTransition()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -136,21 +139,17 @@ export default function ContactCard() {
 
         <div className="flex items-start gap-3">
           <FaMapMarkerAlt className="mt-1" />
-          <p>
-            Montreal QC-<br />
-            738 Rue St-Paul O<br />
-            H3C 0N5
-          </p>
+          <p>{settings.contactAddress}</p>
         </div>
 
-        <a href="mailto:info@thefifthevent.com" className="flex items-center gap-3 hover:underline">
+        <a href={`mailto:${settings.contactEmail}`} className="flex items-center gap-3 hover:underline">
           <FaEnvelope />
-          info@thefifthevent.com
+          {settings.contactEmail}
         </a>
 
-        <a href="tel:+15145192002" className="flex items-center gap-3 hover:underline">
+        <a href={phoneHref(settings.contactPhone)} className="flex items-center gap-3 hover:underline">
           <FaPhoneAlt />
-          +1 (514) 519 2002
+          {settings.contactPhone}
         </a>
       </div>
     </div>

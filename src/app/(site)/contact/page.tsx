@@ -8,9 +8,12 @@ import { FaLocationDot, FaPhone } from "react-icons/fa6"
 import { IoMailSharp } from "react-icons/io5"
 import { createContactMessage } from '@/app/actions/contact'
 import { useLanguage } from '@/context/LanguageContext'
+import { useSiteSettings } from '@/context/SiteSettingsContext'
+import { phoneHref } from '@/utils/siteSettingsShared'
 
 const ContactPage = () => {
   const { t } = useLanguage()
+  const settings = useSiteSettings()
   const [isPending, startTransition] = useTransition()
   
   // Form state
@@ -184,21 +187,21 @@ const ContactPage = () => {
               <span className='bg-main p-4 rounded-full inline-block'>
                 <FaLocationDot className='text-black'/>
               </span>
-              <p className="text-white/80">738 Rue St-Paul O, Montreal QC, H3C 0N5</p>
+              <p className="text-white/80">{settings.contactAddress}</p>
             </div>
             
             <div className='lg:flex lg:items-center lg:gap-3 mt-4'>
               <span className='bg-main p-4 rounded-full inline-block'>
                 <IoMailSharp className='text-black'/>
               </span>
-              <p className="text-white/80">info@thefifthevent.com</p>
+              <a href={`mailto:${settings.contactEmail}`} className="text-white/80 hover:underline">{settings.contactEmail}</a>
             </div>
             
             <div className='lg:flex lg:items-center lg:gap-3 mt-4'>
               <span className='bg-main p-4 rounded-full inline-block'>
                 <FaPhone className='text-black'/>
               </span>
-              <p className="text-white/80">+1 (514) 519 2002</p>
+              <a href={phoneHref(settings.contactPhone)} className="text-white/80 hover:underline">{settings.contactPhone}</a>
             </div>
           </div>
 

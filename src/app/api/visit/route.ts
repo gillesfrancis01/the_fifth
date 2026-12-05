@@ -17,7 +17,7 @@ export async function POST(request: Request) {
     // Staff browsing the site do not count as visitors.
     const cookieHeader = request.headers.get('cookie') ?? ''
     const adminToken = /(?:^|;\s*)admin-token=([^;]+)/.exec(cookieHeader)?.[1]
-    if (adminToken && isValidAdminSession(decodeURIComponent(adminToken))) return done()
+    if (adminToken && (await isValidAdminSession(decodeURIComponent(adminToken)))) return done()
 
     let body: unknown
     try {

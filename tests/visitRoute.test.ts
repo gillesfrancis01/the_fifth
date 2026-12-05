@@ -5,6 +5,7 @@ import { recordVisit } from '@/utils/recordVisit'
 
 vi.mock('@/utils/recordVisit', () => ({ recordVisit: vi.fn().mockResolvedValue(undefined) }))
 vi.mock('next/headers', () => ({ cookies: vi.fn() }))
+vi.mock('@/utils/adminSecurity', () => ({ loadAdminSecurity: () => Promise.resolve(null) }))
 
 const BROWSER = 'Mozilla/5.0 (Macintosh) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15'
 const request = (body: unknown, headers: Record<string, string> = {}) =>

@@ -6,9 +6,12 @@ import { FaPhone } from 'react-icons/fa6'
 import { IoMailSharp } from 'react-icons/io5'
 import CtaLink from './CtaLink'
 import { useLanguage } from '@/context/LanguageContext'
+import { useSiteSettings } from '@/context/SiteSettingsContext'
+import { phoneHref } from '@/utils/siteSettingsShared'
 
 const Contact = () => {
   const { t } = useLanguage()
+  const settings = useSiteSettings()
 
   return (
     <section className='relative z-0 overflow-hidden text-center font-Poppins py-24 lg:py-32'>
@@ -34,13 +37,13 @@ const Contact = () => {
         </CtaLink>
 
         <div className='mt-10 flex flex-col items-center justify-center gap-4 text-white/85 sm:flex-row sm:gap-10'>
-          <a href="tel:+15145192002" className='group flex items-center gap-3 transition hover:text-white'>
+          <a href={phoneHref(settings.contactPhone)} className='group flex items-center gap-3 transition hover:text-white'>
             <span className='bg-main rounded-full p-3'><FaPhone className='text-black' /></span>
-            +1 (514) 519 2002
+            {settings.contactPhone}
           </a>
-          <a href="mailto:info@thefifthevent.com" className='group flex items-center gap-3 transition hover:text-white'>
+          <a href={`mailto:${settings.contactEmail}`} className='group flex items-center gap-3 transition hover:text-white'>
             <span className='bg-main rounded-full p-3'><IoMailSharp className='text-black' /></span>
-            info@thefifthevent.com
+            {settings.contactEmail}
           </a>
         </div>
       </div>

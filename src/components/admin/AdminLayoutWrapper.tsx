@@ -4,8 +4,14 @@ import React, { useState, ReactNode } from 'react'
 import AdminSidebar from './AdminSidebar'
 import AdminBottomNav from './AdminBottomNav'
 import LogoutButton from './LogoutButton'
-import { FiSearch } from 'react-icons/fi'
-import { PiBellSimpleRinging, PiGearSix, PiUserCircle } from 'react-icons/pi'
+import Link from 'next/link'
+import { PiGearSix, PiUserCircle } from 'react-icons/pi'
+import NotificationBell from './NotificationBell'
+import AdminSearch from './AdminSearch'
+
+const iconButton =
+  'group relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-black/60 transition hover:border-[rgba(201,161,77,0.45)] hover:text-[rgba(201,161,77,1)]'
+const glow = 'absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(201,161,77,0.18),transparent_68%)] opacity-0 transition group-hover:opacity-100'
 
 export default function AdminLayoutWrapper({ children }: { children: ReactNode }) {
   const [isCollapsed, setIsCollapsed] = useState(false)
@@ -35,27 +41,17 @@ export default function AdminLayoutWrapper({ children }: { children: ReactNode }
                 </p>
               </div>
               <div className="flex w-full flex-col gap-4 lg:w-auto lg:items-end">
-                <div className="relative hidden w-full max-w-xs lg:block">
-                  <FiSearch className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/50" />
-                  <input
-                    type="search"
-                    placeholder="Rechercher un client, un ticket, un événement…"
-                    className="w-full rounded-full border border-white/10 bg-white/5 px-12 py-3 text-sm text-white placeholder:text-white/40 focus:border-[rgba(201,161,77,0.55)] focus:outline-none focus:ring-2 focus:ring-[rgba(201,161,77,0.35)]"
-                  />
-                </div>
+                <AdminSearch className="hidden w-full max-w-xs lg:block" />
                 <div className="flex items-center justify-end gap-2 text-white/80">
-                  <button className="group relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-black/60 transition hover:border-[rgba(201,161,77,0.45)] hover:text-[rgba(201,161,77,1)]">
-                    <span className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(201,161,77,0.18),transparent_68%)] opacity-0 transition group-hover:opacity-100" />
-                    <PiBellSimpleRinging className="relative h-5 w-5" />
-                  </button>
-                  <button className="group relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-black/60 transition hover:border-[rgba(201,161,77,0.45)] hover:text-[rgba(201,161,77,1)]">
-                    <span className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(201,161,77,0.18),transparent_68%)] opacity-0 transition group-hover:opacity-100" />
+                  <NotificationBell className={iconButton} />
+                  <Link href="/admin/profile" className={iconButton} aria-label="Profil" title="Profil">
+                    <span className={glow} />
                     <PiUserCircle className="relative h-5 w-5" />
-                  </button>
-                  <button className="group relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-black/60 transition hover:border-[rgba(201,161,77,0.45)] hover:text-[rgba(201,161,77,1)]">
-                    <span className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(201,161,77,0.18),transparent_68%)] opacity-0 transition group-hover:opacity-100" />
+                  </Link>
+                  <Link href="/admin/settings" className={iconButton} aria-label="Paramètres" title="Paramètres">
+                    <span className={glow} />
                     <PiGearSix className="relative h-5 w-5" />
-                  </button>
+                  </Link>
                   <LogoutButton />
                 </div>
               </div>
@@ -63,14 +59,7 @@ export default function AdminLayoutWrapper({ children }: { children: ReactNode }
           </div>
 
           <div className="flex flex-col gap-4 lg:hidden">
-            <div className="relative">
-              <FiSearch className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/50" />
-              <input
-                type="search"
-                placeholder="Rechercher un client, un ticket, un événement…"
-                className="w-full rounded-full border border-white/10 bg-white/5 px-12 py-3 text-sm text-white placeholder:text-white/40 focus:border-[rgba(201,161,77,0.55)] focus:outline-none focus:ring-2 focus:ring-[rgba(201,161,77,0.35)]"
-              />
-            </div>
+            <AdminSearch />
           </div>
         </header>
 

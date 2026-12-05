@@ -7,7 +7,7 @@ export default async function AdminLoginPage() {
   const cookieStore = await cookies()
   const token = cookieStore.get('admin-token')?.value
 
-  if (isValidAdminSession(token)) {
+  if (await isValidAdminSession(token)) {
     redirect('/admin')
   }
 

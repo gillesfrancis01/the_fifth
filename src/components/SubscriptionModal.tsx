@@ -6,7 +6,7 @@ import { toast, ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 import { useLanguage } from '@/context/LanguageContext'
 
-export default function SubscriptionModal() {
+export default function SubscriptionModal({ delaySeconds = 5 }: { delaySeconds?: number }) {
   const [isFirstVisit, setIsFirstVisit] = useState(false)
   const [email, setEmail] = useState('')
   const [isSubmitted, setIsSubmitted] = useState(false)
@@ -18,7 +18,7 @@ export default function SubscriptionModal() {
   useEffect(() => {
     if (typeof window === 'undefined') return
 
-    const DELAY = 5000 // 5 sec pour test
+    const DELAY = delaySeconds * 1000 // set in Admin › Paramètres
     const modalAlreadyShown = localStorage.getItem('newsletterModalShown')
 
     if (modalAlreadyShown) return
@@ -39,7 +39,7 @@ export default function SubscriptionModal() {
     }, remainingDelay)
 
     return () => clearTimeout(timer)
-  }, [])
+  }, [delaySeconds])
 
   // Gestion states success/error
   useEffect(() => {

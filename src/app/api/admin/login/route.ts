@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server'
-import { getExpectedAdminToken } from '@/utils/adminAuth'
-import { safeEqual } from '@/utils/safeCompare'
+import { ADMIN_COOKIE, adminCookieOptions, getExpectedAdminToken, verifyAdminPassword } from '@/utils/adminAuth'
 import { clearLoginFailures, clientKey, isLoginBlocked, recordLoginFailure } from '@/utils/loginThrottle'
 
 export async function POST(request: Request) {
@@ -32,22 +31,23 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: 'Mot de passe requis.' }, { status: 400 })
   }
 
-  if (!safeEqual(password, process.env.ADMIN_PASSWORD)) {
-    recordLoginFailure(throttleKey)
-    return NextResponse.json({ message: 'Identifiants incorrects.' }, { status: 401 })
+  let token: string
+  try {
+    if (!(await verifyAdminPassword(password))) {
+      recordLoginFailure(throttleKey)
+      return NextResponse.json({ message: 'Identifiants incorrects.' }, { status: 401 })
+    }
+    token = await getExpectedAdminToken()
+  } catch (error) {
+    console.error('Admin login failed', error)
+    return NextResponse.json(
+      { message: 'Connexion impossible pour le moment. Réessayez dans quelques minutes.' },
+      { status: 503 }
+    )
   }
 
   clearLoginFailures(throttleKey)
   const response = NextResponse.json({ success: true })
-  const token = getExpectedAdminToken()
-
-  response.cookies.set('admin-token', token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    maxAge: 60 * 60 * 8,
-    path: '/'
-  })
-
+  response.cookies.set(ADMIN_COOKIE, token, adminCookieOptions())
   return response
 }

@@ -1,9 +1,19 @@
+import Link from 'next/link'
 import getAllCustomers from '@/app/actions/getAllCustomers'
 import CustomersTable from '@/components/admin/CustomersTable'
 import ExportButton from '@/components/admin/ExportButton'
 
-export default async function AdminCustomersPage() {
-    const customers = await getAllCustomers()
+const normalize = (value: unknown) =>
+    typeof value === 'string' ? value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase() : ''
+
+export default async function AdminCustomersPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+    const allCustomers = await getAllCustomers()
+    // ?q= comes from the admin search box: show only the matching customers.
+    const query = ((await searchParams).q ?? '').trim().slice(0, 100)
+    const needle = normalize(query)
+    const customers = needle
+        ? allCustomers.filter((c) => normalize(c.fullName).includes(needle) || normalize(c.email).includes(needle))
+        : allCustomers
 
     // Calculate some simple metrics
     const totalCustomers = customers.length
@@ -53,6 +63,14 @@ export default async function AdminCustomersPage() {
                     </header>
                     <ExportButton data={exportData} filename="base_clients" label="Exporter Clients" />
                 </div>
+                {query && (
+                    <p className="mb-4 flex flex-wrap items-center gap-3 text-sm text-white/70">
+                        {customers.length} client{customers.length > 1 ? 's' : ''} pour « {query} »
+                        <Link href="/admin/customers" className="text-xs uppercase tracking-[0.25em] text-white/50 hover:text-white">
+                            Effacer le filtre
+                        </Link>
+                    </p>
+                )}
                 <CustomersTable customers={customers} />
             </section>
         </div>

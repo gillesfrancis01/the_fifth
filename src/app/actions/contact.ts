@@ -1,4 +1,5 @@
 'use server'
+import { getAlertEmail } from '@/utils/siteSettings'
 
 import { ID } from 'node-appwrite'
 import { createAdminClient } from '../../../config/appwrite'
@@ -121,7 +122,7 @@ export async function createContactMessage(payload: ContactPayload): Promise<Act
           },
           body: JSON.stringify({
             from: adminEmail,
-            to: [adminEmail], // Send email notification to ourselves (admin)
+            to: [await getAlertEmail(adminEmail)], // Admin › Paramètres › Courriel des alertes
             subject,
             html: htmlContent,
           }),

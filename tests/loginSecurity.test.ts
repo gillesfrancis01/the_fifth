@@ -4,6 +4,7 @@ import { clearLoginFailures, isLoginBlocked, recordLoginFailure } from '../src/u
 import { POST } from '../src/app/api/admin/login/route'
 
 vi.mock('next/headers', () => ({ cookies: vi.fn() }))
+vi.mock('@/utils/adminSecurity', () => ({ loadAdminSecurity: () => Promise.resolve(null) }))
 
 describe('safeEqual', () => {
   it('matches identical secrets and rejects different ones, whatever their length', () => {

@@ -10,7 +10,7 @@ export default async function AdminProtectedLayout({ children }: { children: Rea
   const cookieStore = await cookies()
   const token = cookieStore.get('admin-token')?.value
 
-  if (!isValidAdminSession(token)) {
+  if (!(await isValidAdminSession(token))) {
     redirect('/admin/login')
   }
 

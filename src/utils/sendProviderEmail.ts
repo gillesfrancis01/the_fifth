@@ -1,4 +1,5 @@
 'use server'
+import { getAlertEmail } from '@/utils/siteSettings'
 
 interface ProviderEmailPayload {
   name: string
@@ -264,7 +265,7 @@ export async function sendProviderSubmissionEmails(payload: ProviderSubmissionEm
         },
         body: JSON.stringify({
           from: fromEmail,
-          to: [fromEmail], // Notification to admin
+          to: [await getAlertEmail(fromEmail)], // Admin › Paramètres › Courriel des alertes
           subject: adminSubject,
           html: adminHtml,
         }),
