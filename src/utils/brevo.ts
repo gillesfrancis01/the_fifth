@@ -5,9 +5,9 @@ interface BrevoContactInput {
 
 const BREVO_CONTACTS_URL = 'https://api.brevo.com/v3/contacts'
 
-function getBrevoConfig() {
+function getBrevoConfig(listSetting: 'BREVO_NEWSLETTER_LIST_ID' | 'BREVO_REVEILLON_BUYERS_LIST_ID') {
   const apiKey = process.env.BREVO_API_KEY
-  const rawListId = process.env.BREVO_NEWSLETTER_LIST_ID
+  const rawListId = process.env[listSetting]
   const listId = Number(rawListId)
 
   if (!apiKey) {
@@ -15,7 +15,7 @@ function getBrevoConfig() {
   }
 
   if (!rawListId || !Number.isInteger(listId) || listId <= 0) {
-    throw new Error('BREVO_NEWSLETTER_LIST_ID must be a positive integer.')
+    throw new Error(`${listSetting} must be a positive integer.`)
   }
 
   return { apiKey, listId }
@@ -40,7 +40,20 @@ function getNameAttributes(fullName?: string) {
 }
 
 export async function syncContactToBrevo({ email, fullName }: BrevoContactInput) {
-  const { apiKey, listId } = getBrevoConfig()
+  await writeContact({ email, fullName }, getBrevoConfig('BREVO_NEWSLETTER_LIST_ID'))
+}
+
+export async function syncReveillonBuyerToBrevo(email: string) {
+  const buyerConfig = getBrevoConfig('BREVO_REVEILLON_BUYERS_LIST_ID')
+  if (buyerConfig.listId === Number(process.env.BREVO_NEWSLETTER_LIST_ID)) {
+    throw new Error('The réveillon buyers list must differ from the newsletter list.')
+  }
+
+  await writeContact({ email }, buyerConfig)
+}
+
+async function writeContact({ email, fullName }: BrevoContactInput, config: { apiKey: string; listId: number }) {
+  const { apiKey, listId } = config
   const normalizedEmail = normalizeEmail(email)
 
   const response = await fetch(BREVO_CONTACTS_URL, {
